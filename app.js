@@ -17,6 +17,7 @@ const METRICS = [
 ];
 const TIERS = [ [80,"Platinum"], [60,"Gold"], [40,"Silver"], [0,"Developing"] ];
 const CSV_FIELDS = ["id","name","region","hq","leads","followUpPct","unitsSold","unitsTarget","openOpps","pipelineUnits","siteVisits","certifiedTechs","prevRank"];
+const IMPORT_KEY = "crxImportedData";   // browser storage key for the last imported CSV
 
 const state = {
   raw: [], ranked: [], period: "",
@@ -32,8 +33,21 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&l
 async function init() {
   const saved = localStorage.getItem("crxWeights");
   if (saved) Object.assign(state.weights, JSON.parse(saved));
+  addClearButton();
   buildWeightControls();
   bindEvents();
+
+  // 1) Use the last imported CSV if one is saved in this browser
+  const imported = loadImported();
+  if (imported) {
+    setData(imported.rows, imported.period);
+    return;
+  }
+  // 2) Otherwise fall back to the default data file
+  await loadDefaultData();
+}
+
+async function loadDefaultData() {
   try {
     const res = await fetch("data/distributors.json", { cache: "no-store" });
     const json = await res.json();
@@ -41,6 +55,40 @@ async function init() {
   } catch (e) {
     alert("Could not load data/distributors.json. Use Import CSV instead.");
   }
+}
+
+function saveImported(rows, fileName) {
+  const stamp = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  const payload = { rows, period: `Imported: ${fileName} · ${stamp}` };
+  try {
+    localStorage.setItem(IMPORT_KEY, JSON.stringify(payload));
+  } catch (e) {
+    alert("The CSV loaded, but it is too large to save for the next refresh.");
+  }
+  return payload;
+}
+
+function loadImported() {
+  try {
+    const p = JSON.parse(localStorage.getItem(IMPORT_KEY));
+    return p && Array.isArray(p.rows) && p.rows.length ? p : null;
+  } catch (e) { return null; }
+}
+
+function addClearButton() {
+  const btn = document.createElement("button");
+  btn.className = "btn btn-ghost";
+  btn.id = "clearImportBtn";
+  btn.textContent = "Default Data";
+  btn.title = "Forget the last imported CSV and reload the default data file";
+  btn.hidden = !loadImported();
+  $(".top-actions").insertBefore(btn, $("#printBtn"));
+  btn.onclick = async () => {
+    if (!confirm("Remove the saved CSV and go back to the default data?")) return;
+    localStorage.removeItem(IMPORT_KEY);
+    btn.hidden = true;
+    await loadDefaultData();
+  };
 }
 
 function setData(rows, period = "") {
@@ -56,6 +104,7 @@ function setData(rows, period = "") {
   const regions = [...new Set(state.raw.map(r => r.region).filter(Boolean))].sort();
   $("#regionFilter").innerHTML = `<option value="">All regions</option>` +
     regions.map(r => `<option>${esc(r)}</option>`).join("");
+  state.filter.region = "";
   compute();
 }
 
@@ -193,6 +242,7 @@ function openDetail(id) {
 
 /* ---------- CSV ---------- */
 function parseCSV(text) {
+  text = text.replace(/^\uFEFF/, "");   // strip Excel BOM
   const rows = []; let row = [], cell = "", q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -204,6 +254,7 @@ function parseCSV(text) {
   }
   if (cell || row.length) { row.push(cell); rows.push(row); }
   const [head, ...body] = rows.filter(r => r.some(x => x.trim() !== ""));
+  if (!head) return [];
   const keys = head.map(h => h.trim());
   return body.map((r, i) => {
     const o = Object.fromEntries(keys.map((k, j) => [k, (r[j] ?? "").trim()]));
@@ -255,7 +306,9 @@ function bindEvents() {
     const f = e.target.files[0]; if (!f) return;
     const rows = parseCSV(await f.text());
     if (!rows.length || !("name" in rows[0])) return alert("CSV needs a header row including: " + CSV_FIELDS.join(", "));
-    setData(rows, "Imported: " + f.name);
+    const saved = saveImported(rows, f.name);       // remember for next refresh
+    setData(saved.rows, saved.period);
+    $("#clearImportBtn").hidden = false;
     e.target.value = "";
   };
 }
