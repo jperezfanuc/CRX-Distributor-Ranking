@@ -1,12 +1,19 @@
 /* CRX Distributor Rankings – static app (no build step). */
 const METRICS = [
-  { key: "unitsSold",      label: "Units Sold",          weight: 30 },
-  { key: "attainment",     label: "Target Attainment",   weight: 20 },
-  { key: "pipelineUnits",  label: "Pipeline Units",      weight: 15 },
-  { key: "leads",          label: "Lead Volume",         weight: 10 },
-  { key: "followUpPct",    label: "Lead Follow-up %",    weight: 10 },
-  { key: "siteVisits",     label: "Site Visits / Audits",weight: 10 },
-  { key: "certifiedTechs", label: "Certified Techs",     weight: 5  },
+  { key: "unitsSold", label: "Units Sold", weight: 30,
+    desc: "Total CRX robots the distributor has sold (booked orders) in the period. This is the clearest measure of real sales output, so it gets the largest default weight." },
+  { key: "attainment", label: "Target Attainment", weight: 20,
+    desc: "Units sold as a percentage of the distributor's unit target. It compares distributors fairly regardless of size. Capped at 150% so one overachiever can't skew the scale." },
+  { key: "pipelineUnits", label: "Pipeline Units", weight: 15,
+    desc: "Total robot units in open, qualified opportunities. It shows future sales potential and whether the distributor is building demand, not just closing what's already there." },
+  { key: "leads", label: "Lead Volume", weight: 10,
+    desc: "Number of CRX leads received or generated in the period. It shows market reach and how active the distributor is in its territory." },
+  { key: "followUpPct", label: "Lead Follow-up %", weight: 10,
+    desc: "Share of leads contacted and dispositioned within the program's follow-up window. It rewards responsiveness, so leads don't go cold." },
+  { key: "siteVisits", label: "Site Visits / Audits", weight: 10,
+    desc: "Number of customer plant visits, application audits, and demos completed. This is the leading field activity that turns interest into qualified opportunities." },
+  { key: "certifiedTechs", label: "Certified Techs", weight: 5,
+    desc: "Number of staff with current CRX/FANUC training certification. It reflects the distributor's ability to support application, installation, and service." },
 ];
 const TIERS = [ [80,"Platinum"], [60,"Gold"], [40,"Silver"], [0,"Developing"] ];
 const CSV_FIELDS = ["id","name","region","hq","leads","followUpPct","unitsSold","unitsTarget","openOpps","pipelineUnits","siteVisits","certifiedTechs","prevRank"];
@@ -25,6 +32,8 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&l
 async function init() {
   const saved = localStorage.getItem("crxWeights");
   if (saved) Object.assign(state.weights, JSON.parse(saved));
+  buildWeightControls();
+  bindEvents();
   try {
     const res = await fetch("data/distributors.json", { cache: "no-store" });
     const json = await res.json();
@@ -32,8 +41,6 @@ async function init() {
   } catch (e) {
     alert("Could not load data/distributors.json. Use Import CSV instead.");
   }
-  buildWeightControls();
-  bindEvents();
 }
 
 function setData(rows, period = "") {
@@ -55,6 +62,8 @@ function setData(rows, period = "") {
 /* ---------- Scoring ---------- */
 function compute() {
   const totalW = Object.values(state.weights).reduce((a, b) => a + b, 0) || 1;
+  $("#weightTotal").textContent = totalW;
+  if (!state.raw.length) return;
   const ranges = {};
   METRICS.forEach(m => {
     const vals = state.raw.map(r => r[m.key]);
@@ -73,7 +82,6 @@ function compute() {
     return { ...r, score: Math.round(score * 10) / 10, parts };
   }).sort((a, b) => b.score - a.score)
     .map((r, i) => ({ ...r, rank: i + 1, tier: TIERS.find(([t]) => r.score >= t)[1] }));
-  $("#weightTotal").textContent = totalW;
   render();
 }
 
@@ -144,7 +152,13 @@ function renderTable() {
 function buildWeightControls() {
   $("#weightControls").innerHTML = METRICS.map(m => `
     <div class="weight">
-      <label for="w-${m.key}"><span>${m.label}</span><span id="wv-${m.key}">${state.weights[m.key]}</span></label>
+      <label for="w-${m.key}">
+        <span class="wlabel" tabindex="0" aria-describedby="tip-${m.key}">
+          ${m.label}<span class="info" aria-hidden="true">i</span>
+          <span class="tip" role="tooltip" id="tip-${m.key}">${m.desc}</span>
+        </span>
+        <span id="wv-${m.key}">${state.weights[m.key]}</span>
+      </label>
       <input type="range" id="w-${m.key}" data-key="${m.key}" min="0" max="50" step="1" value="${state.weights[m.key]}" />
     </div>`).join("");
 }
@@ -169,7 +183,7 @@ function openDetail(id) {
     <div class="mgrid">${stats.map(([v, l]) => `<div class="mstat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("")}</div>
     <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:1px;border-left:4px solid var(--yellow);padding-left:8px">Score Contribution</h2>
     <div class="contrib">${METRICS.map(m => `
-      <div class="contrib-row"><span>${m.label}</span>
+      <div class="contrib-row"><span title="${esc(m.desc)}">${m.label}</span>
         <span class="bar"><span class="y" style="width:${r.parts[m.key].norm}%"></span></span>
         <strong>+${r.parts[m.key].contrib.toFixed(1)}</strong></div>`).join("")}
     </div>
