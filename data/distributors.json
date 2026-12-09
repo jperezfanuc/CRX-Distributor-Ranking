@@ -1,0 +1,17 @@
+{
+  "period": "FY2026 YTD (sample data)",
+  "distributors": [
+    {"id":"D01","name":"Lakeshore Automation Supply","region":"Midwest","hq":"Chicago, IL","leads":142,"followUpPct":94,"unitsSold":38,"unitsTarget":40,"openOpps":27,"pipelineUnits":61,"siteVisits":48,"certifiedTechs":6,"prevRank":2},
+    {"id":"D02","name":"Prairie Motion Systems","region":"Midwest","hq":"Des Moines, IA","leads":88,"followUpPct":81,"unitsSold":21,"unitsTarget":30,"openOpps":19,"pipelineUnits":34,"siteVisits":31,"certifiedTechs":3,"prevRank":6},
+    {"id":"D03","name":"Keystone Industrial Robotics","region":"Northeast","hq":"Pittsburgh, PA","leads":120,"followUpPct":89,"unitsSold":33,"unitsTarget":32,"openOpps":22,"pipelineUnits":48,"siteVisits":40,"certifiedTechs":5,"prevRank":1},
+    {"id":"D04","name":"Gulf Coast Cobotics","region":"South","hq":"Houston, TX","leads":131,"followUpPct":72,"unitsSold":26,"unitsTarget":35,"openOpps":30,"pipelineUnits":70,"siteVisits":28,"certifiedTechs":4,"prevRank":5},
+    {"id":"D05","name":"Cascade Automation Partners","region":"West","hq":"Portland, OR","leads":64,"followUpPct":97,"unitsSold":17,"unitsTarget":18,"openOpps":12,"pipelineUnits":22,"siteVisits":25,"certifiedTechs":3,"prevRank":7},
+    {"id":"D06","name":"Piedmont Motion Control","region":"Southeast","hq":"Charlotte, NC","leads":97,"followUpPct":86,"unitsSold":29,"unitsTarget":28,"openOpps":18,"pipelineUnits":39,"siteVisits":36,"certifiedTechs":4,"prevRank":3},
+    {"id":"D07","name":"Great Basin Industrial","region":"West","hq":"Salt Lake City, UT","leads":45,"followUpPct":68,"unitsSold":9,"unitsTarget":20,"openOpps":8,"pipelineUnits":14,"siteVisits":11,"certifiedTechs":1,"prevRank":9},
+    {"id":"D08","name":"Ohio Valley Robotics","region":"Midwest","hq":"Columbus, OH","leads":110,"followUpPct":91,"unitsSold":31,"unitsTarget":36,"openOpps":25,"pipelineUnits":52,"siteVisits":44,"certifiedTechs":5,"prevRank":4},
+    {"id":"D09","name":"Granite State Automation","region":"Northeast","hq":"Manchester, NH","leads":52,"followUpPct":79,"unitsSold":12,"unitsTarget":15,"openOpps":10,"pipelineUnits":18,"siteVisits":19,"certifiedTechs":2,"prevRank":8},
+    {"id":"D10","name":"Sunbelt Cobot Solutions","region":"Southeast","hq":"Atlanta, GA","leads":76,"followUpPct":83,"unitsSold":19,"unitsTarget":25,"openOpps":21,"pipelineUnits":44,"siteVisits":27,"certifiedTechs":3,"prevRank":10},
+    {"id":"D11","name":"Front Range Robotics","region":"West","hq":"Denver, CO","leads":58,"followUpPct":88,"unitsSold":14,"unitsTarget":14,"openOpps":11,"pipelineUnits":20,"siteVisits":22,"certifiedTechs":2,"prevRank":12},
+    {"id":"D12","name":"Bayou Automation Group","region":"South","hq":"Baton Rouge, LA","leads":39,"followUpPct":61,"unitsSold":6,"unitsTarget":12,"openOpps":7,"pipelineUnits":11,"siteVisits":9,"certifiedTechs":1,"prevRank":11}
+  ]
+}

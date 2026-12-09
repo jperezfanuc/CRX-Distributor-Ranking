@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CRX Distributor Performance Rankings</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <img src="assets/logo.svg" alt="Company logo" class="logo" />
+        <div class="brand-text">
+          <span class="brand-title">CRX Distributor Rankings</span>
+          <span class="brand-sub">Collaborative Robot Channel Performance</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <label class="btn btn-ghost">Import CSV<input type="file" id="csvInput" accept=".csv" hidden /></label>
+        <button class="btn btn-ghost" id="exportBtn">Export CSV</button>
+        <button class="btn btn-yellow" id="printBtn">Print</button>
+      </div>
+    </div>
+    <div class="stripe"></div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow" id="periodLabel">—</p>
+      <h1>Distributor Performance <span class="hl">Leaderboard</span></h1>
+      <p class="lead">Weighted scorecard ranking of CRX distributors by sales, target attainment, pipeline, and field activity. Adjust weights to reflect program priorities.</p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+  </section>
+
+  <main class="wrap">
+    <section class="podium" id="podium"></section>
+
+    <section class="layout">
+      <aside class="panel weights">
+        <div class="panel-head">
+          <h2>Scoring Weights</h2>
+          <button class="link" id="resetWeights">Reset</button>
+        </div>
+        <div id="weightControls"></div>
+        <p class="note">Each metric is normalized 0–100 across distributors, then weighted. Total weight: <strong id="weightTotal">100</strong>%</p>
+      </aside>
+
+      <section class="panel table-panel">
+        <div class="filters">
+          <input type="search" id="search" placeholder="Search distributor or city…" />
+          <select id="regionFilter"><option value="">All regions</option></select>
+          <select id="tierFilter">
+            <option value="">All tiers</option>
+            <option>Platinum</option><option>Gold</option><option>Silver</option><option>Developing</option>
+          </select>
+        </div>
+        <div class="table-scroll">
+          <table id="rankTable">
+            <thead>
+              <tr>
+                <th data-sort="rank">Rank</th>
+                <th data-sort="name">Distributor</th>
+                <th data-sort="region">Region</th>
+                <th data-sort="score">Score</th>
+                <th data-sort="tier">Tier</th>
+                <th data-sort="unitsSold" class="num">Units</th>
+                <th data-sort="attainment" class="num">Attain.</th>
+                <th data-sort="pipelineUnits" class="num">Pipeline</th>
+                <th data-sort="leads" class="num">Leads</th>
+                <th data-sort="siteVisits" class="num">Visits</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note" id="rowCount"></p>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">Internal use only · Rankings are calculated from the data loaded on this page.</div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
